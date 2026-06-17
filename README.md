@@ -2,9 +2,11 @@
 
 Kleines Gentoo-Overlay fuer lokale Pakete. Aktuell enthaelt es nur:
 
+- `app-containers/k3d`
 - `media-fonts/hack-nerd-font`
 
-Das Ebuild installiert Hack Nerd Font aus den offiziellen Nerd-Fonts-Releases.
+Die Ebuilds installieren k3d und Hack Nerd Font aus den offiziellen
+Upstream-Releases.
 
 ## In Gentoo einbinden
 
@@ -27,6 +29,7 @@ sync-type = git
 sync-uri = https://github.com/dme86/localrepo.git
 auto-sync = yes
 masters = gentoo
+priority = 50
 EOF
 ```
 
@@ -49,15 +52,43 @@ Hack Nerd Font installieren:
 emerge --ask media-fonts/hack-nerd-font
 ```
 
+k3d installieren:
+
+```sh
+emerge --ask app-containers/k3d
+```
+
+k3d benoetigt zur Laufzeit einen laufenden Docker-Daemon. Falls Docker noch
+nicht installiert ist:
+
+```sh
+emerge --ask app-containers/docker
+```
+
 ## Architektur
 
-Gentoo verwendet fuer AArch64 den Keyword-Namen `arm64`. Das Paket ist deshalb
-direkt fuer `arm64` keyworded.
+Gentoo verwendet fuer AArch64 den Keyword-Namen `arm64`, nicht `aarch64` oder
+`aarm64`.
 
-Auf einem stabilen `amd64`-System ist das Paket aktuell nur testing keyworded.
-Dort bei Bedarf freischalten:
+`media-fonts/hack-nerd-font` ist direkt fuer `arm64` keyworded.
+`app-containers/k3d` liegt in diesem Overlay als `5.9.0-r1` und ist als
+`~arm64` keyworded, weil das Paket in `::gentoo` derzeit auch nur testing fuer
+`~amd64` ist.
+
+Auf einem stabilen `arm64`-System k3d bei Bedarf freischalten:
 
 ```sh
 mkdir -p /etc/portage/package.accept_keywords
-echo 'media-fonts/hack-nerd-font ~amd64' > /etc/portage/package.accept_keywords/hack-nerd-font
+echo 'app-containers/k3d ~arm64' > /etc/portage/package.accept_keywords/k3d
+```
+
+Auf einem stabilen `amd64`-System sind beide Pakete aktuell nur testing
+keyworded. Dort bei Bedarf freischalten:
+
+```sh
+mkdir -p /etc/portage/package.accept_keywords
+cat > /etc/portage/package.accept_keywords/localrepo <<'EOF'
+app-containers/k3d ~amd64
+media-fonts/hack-nerd-font ~amd64
+EOF
 ```
