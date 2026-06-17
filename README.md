@@ -2,10 +2,11 @@
 
 Kleines Gentoo-Overlay fuer lokale Pakete. Aktuell enthaelt es nur:
 
+- `app-editors/lazygit`
 - `app-containers/k3d`
 - `media-fonts/hack-nerd-font`
 
-Die Ebuilds installieren k3d und Hack Nerd Font aus den offiziellen
+Die Ebuilds installieren lazygit, k3d und Hack Nerd Font aus den offiziellen
 Upstream-Releases.
 
 ## In Gentoo einbinden
@@ -52,6 +53,12 @@ Hack Nerd Font installieren:
 emerge --ask media-fonts/hack-nerd-font
 ```
 
+LazyGit installieren:
+
+```sh
+emerge --ask app-editors/lazygit
+```
+
 k3d installieren:
 
 ```sh
@@ -74,16 +81,21 @@ Gentoo verwendet fuer AArch64 den Keyword-Namen `arm64`, nicht `aarch64` oder
 `app-containers/k3d` liegt in diesem Overlay als `5.9.0-r1` und ist als
 `~arm64` keyworded, weil das Paket in `::gentoo` derzeit auch nur testing fuer
 `~amd64` ist.
+`app-editors/lazygit` ist ein lokales Binary-Paket und ist ebenfalls nur fuer
+`~arm64` keyworded.
 
 Auf einem stabilen `arm64`-System k3d bei Bedarf freischalten:
 
 ```sh
 mkdir -p /etc/portage/package.accept_keywords
-echo 'app-containers/k3d ~arm64' > /etc/portage/package.accept_keywords/k3d
+cat > /etc/portage/package.accept_keywords/localrepo <<'EOF'
+app-containers/k3d ~arm64
+app-editors/lazygit ~arm64
+EOF
 ```
 
-Auf einem stabilen `amd64`-System sind beide Pakete aktuell nur testing
-keyworded. Dort bei Bedarf freischalten:
+Auf einem stabilen `amd64`-System sind nur `app-containers/k3d` und
+`media-fonts/hack-nerd-font` keyworded. Dort bei Bedarf freischalten:
 
 ```sh
 mkdir -p /etc/portage/package.accept_keywords
